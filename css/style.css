@@ -3571,3 +3571,13 @@ p {
 .site-logo{animation:spin-in 1.2s ease-out both}
 @keyframes spin-in{from{opacity:0;rotate:-360deg;scale:.3}to{opacity:1;rotate:0deg;scale:1}}
 }
+
+/* Headline: words rise one by one, then the gold words shine */
+.hero-title .word{display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+.hero-copy h1.hero-title{animation:none}
+.hero-title .word{animation:word-up .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes word-up{from{opacity:0;transform:translateY(50px) scale(.8)}to{opacity:1;transform:none}}
+.hero-title em .word{animation:word-up .8s cubic-bezier(.2,1.4,.4,1) both,gold-glow 3s ease-in-out 2.5s infinite}
+@keyframes gold-glow{0%,100%{text-shadow:none}50%{text-shadow:0 0 22px rgba(255,190,40,.85)}}
+}
