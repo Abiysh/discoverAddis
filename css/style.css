@@ -3534,3 +3534,6 @@ p {
 
 .site-logo{display:block;width:56px;height:56px;flex-shrink:0}
 .site-header.scrolled .top-bar{display:none}
+
+.brand{display:flex;align-items:center;gap:10px}
+.brand-name{font-weight:700;font-size:1.15rem;white-space:nowrap}
