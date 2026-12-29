@@ -653,7 +653,7 @@ p {
             rgba(6, 28, 19, 0.58) 45%,
             rgba(6, 28, 19, 0.18) 100%
         ),
-        url("../images/addis-hero.jpg");
+        url("../images/addis-hero.jpg?v=2");
 
     background-size: cover;
 
@@ -3135,7 +3135,7 @@ p {
                 rgba(6, 28, 19, 0.84),
                 rgba(6, 28, 19, 0.48)
             ),
-            url("../images/addis-hero.jpg");
+            url("../images/addis-hero.jpg?v=2");
 
     }
 
