@@ -502,6 +502,12 @@
 
     </style>
 
+<style>
+.day-box{border:1px solid #d9e2dc;border-radius:10px;margin-bottom:12px;background:#fff}
+.day-box summary{padding:14px 16px;cursor:pointer;font-weight:700}
+.day-box summary span{display:inline-block;margin-right:10px;padding:4px 10px;border-radius:6px;background:#1f6b45;color:#fff;font-size:.8rem}
+.day-box p{padding:0 16px 16px}
+</style>
 </head>
 
 
@@ -1751,14 +1757,17 @@ document.addEventListener("DOMContentLoaded", () => {
     (itineraries[tourId] || itineraries["addis-city"])
         .forEach(([title, text], index) => {
 
-            const item = document.createElement("div");
-            item.className = "itinerary-item";
+            const day = title.match(/^(Day \d+): (.*)$/);
+            const label = day ? day[1] : "Stop " + (index + 1);
+            const name = day ? day[2] : title;
+
+            const item = document.createElement("details");
+            item.className = "day-box";
+            item.open = index === 0;
 
             item.innerHTML =
-                '<div class="day-number">' +
-                String(index + 1).padStart(2, "0") +
-                '</div><div class="itinerary-content">' +
-                '<h3>' + title + '</h3><p>' + text + '</p></div>';
+                "<summary><span>" + label + "</span>" + name +
+                "</summary><p>" + text + "</p>";
 
             itineraryBox.appendChild(item);
 
