@@ -1622,6 +1622,177 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+    const itineraries = {
+    "addis-city": [
+        [
+            "National Museum",
+            "Meet your guide and explore Ethiopia's history."
+        ],
+        [
+            "Holy Trinity Cathedral",
+            "Visit one of the city's important churches."
+        ],
+        [
+            "Lunch",
+            "Enjoy a local lunch."
+        ],
+        [
+            "Entoto viewpoint",
+            "See Addis Ababa from above."
+        ],
+        [
+            "Coffee",
+            "Finish with Ethiopian coffee."
+        ]
+    ],
+    "entoto": [
+        [
+            "Drive up",
+            "Leave the city for Entoto Mountain."
+        ],
+        [
+            "Church and old palace",
+            "Visit St. Mary's Church and the old palace."
+        ],
+        [
+            "Forest walk",
+            "Walk among the trees and enjoy the views."
+        ],
+        [
+            "Return",
+            "Drive back to the city."
+        ]
+    ],
+    "coffee": [
+        [
+            "Meet your guide",
+            "Start your coffee experience."
+        ],
+        [
+            "Coffee roaster",
+            "See how coffee beans are roasted."
+        ],
+        [
+            "Ceremony and tasting",
+            "Enjoy a traditional coffee ceremony."
+        ]
+    ],
+    "culture": [
+        [
+            "National Museum",
+            "Discover Ethiopia's history."
+        ],
+        [
+            "Ethnological Museum",
+            "Learn about its peoples and traditions."
+        ],
+        [
+            "Traditional lunch",
+            "Enjoy Ethiopian dishes."
+        ],
+        [
+            "Art visit",
+            "See local art."
+        ]
+    ],
+    "lake-tana": [
+        [
+            "Day 1: Lake Tana",
+            "Arrive in Bahir Dar and take a boat to the monasteries."
+        ],
+        [
+            "Day 2: Blue Nile Falls",
+            "Visit the Blue Nile Falls."
+        ]
+    ],
+    "simien": [
+        [
+            "Day 1: To the park",
+            "Travel from Gondar to the Simien Mountains."
+        ],
+        [
+            "Day 2: Hiking",
+            "Hike and look for gelada monkeys."
+        ],
+        [
+            "Day 3: Viewpoints",
+            "Enjoy the viewpoints and return."
+        ]
+    ],
+    "food": [
+        [
+            "Meet your guide",
+            "Start your food journey."
+        ],
+        [
+            "Injera and wot",
+            "Taste classic Ethiopian food."
+        ],
+        [
+            "Local restaurant",
+            "Eat where local people eat."
+        ],
+        [
+            "Coffee",
+            "Finish with Ethiopian coffee."
+        ]
+    ],
+    "lalibela": [
+        [
+            "Day 1: Northern churches",
+            "Arrive and visit the northern churches."
+        ],
+        [
+            "Day 2: Eastern churches",
+            "Visit the eastern churches and St. George."
+        ],
+        [
+            "Day 3: Local market",
+            "Visit the market and return."
+        ]
+    ],
+    "mercato": [
+        [
+            "Meet your guide",
+            "Start at Mercato."
+        ],
+        [
+            "Spice market",
+            "Explore the colors and smells of spices."
+        ],
+        [
+            "Craft and recycling area",
+            "See local workers and makers."
+        ],
+        [
+            "Coffee break",
+            "Relax with Ethiopian coffee."
+        ]
+    ]
+};
+
+    const itineraryBox =
+        document.querySelector(".itinerary");
+
+    itineraryBox.innerHTML = "";
+
+    (itineraries[tourId] || itineraries["addis-city"])
+        .forEach(([title, text], index) => {
+
+            const item = document.createElement("div");
+            item.className = "itinerary-item";
+
+            item.innerHTML =
+                '<div class="day-number">' +
+                String(index + 1).padStart(2, "0") +
+                '</div><div class="itinerary-content">' +
+                '<h3>' + title + '</h3><p>' + text + '</p></div>';
+
+            itineraryBox.appendChild(item);
+
+        });
+
+
     /* =====================================================
        DATE
     ===================================================== */
