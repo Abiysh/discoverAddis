@@ -3538,7 +3538,7 @@ p {
 .brand{display:flex;align-items:center;gap:10px}
 .brand-name{font-weight:700;font-size:1.15rem;white-space:nowrap}
 
-.brand-name{animation:name-in 1s ease-out both,name-glow 3s ease-in-out 1s infinite}
-@keyframes name-in{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
-@keyframes name-glow{0%,100%{color:inherit}50%{color:#f2a900}}
-@media (prefers-reduced-motion:reduce){.brand-name{animation:none}}
+.brand-name{display:inline-flex;font-family:"Pacifico",cursive;font-weight:400;font-size:1.7rem}
+.brand-name span{display:inline-block;animation:drop .6s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-45px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.brand-name span{animation:none}}
