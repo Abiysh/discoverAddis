@@ -880,7 +880,7 @@
                         </span>
 
                         <strong>
-                            +251 900 000 000
+                            +251 951 108 760
                         </strong>
 
                     </div>
@@ -1180,7 +1180,7 @@
 
 
             <a
-                href="https://wa.me/251900000000"
+                href="https://wa.me/251951108760"
                 target="_blank"
                 class="whatsapp-button">
 
@@ -1497,7 +1497,7 @@
 
             <p>
                 <i class="fa-solid fa-phone"></i>
-                +251 900 000 000
+                +251 951 108 760
             </p>
 
             <p>
@@ -1506,7 +1506,7 @@
             </p>
 
             <a
-                href="https://wa.me/251900000000"
+                href="https://wa.me/251951108760"
                 class="footer-contact-link">
 
                 <i class="fa-brands fa-whatsapp"></i>
@@ -1551,7 +1551,7 @@
 ========================================= -->
 
 <a
-    href="https://wa.me/251900000000"
+    href="https://wa.me/251951108760"
     class="whatsapp-float"
     target="_blank"
     aria-label="Chat on WhatsApp">
@@ -1588,22 +1588,17 @@ document.addEventListener(
 
                 event.preventDefault();
 
+                let message = "Hello Discover Addis Tour,";
 
-                const button =
-                    form.querySelector(
-                        ".submit-button"
-                    );
+                for (const [key, value] of new FormData(form)) {
+                    if (value) {
+                        message += "\n" + key + ": " + value;
+                    }
+                }
 
-
-                button.innerHTML =
-                    'Message Sent ✓';
-
-
-                button.style.background =
-                    "#1f6b45";
-
-
-                form.reset();
+                window.location.href =
+                    "https://wa.me/251951108760?text=" +
+                    encodeURIComponent(message);
 
             }
         );
