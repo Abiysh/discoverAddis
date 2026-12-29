@@ -322,39 +322,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (bookingButton) {
 
-        bookingButton.addEventListener(
-            "click",
-            event => {
+        bookingButton.addEventListener("click", event => {
 
-                const destination =
-                    document.querySelector(
-                        '.booking-field select'
-                    );
+            event.preventDefault();
 
+            const selects =
+                document.querySelectorAll(".booking-field select");
 
-                const date =
-                    document.querySelector(
-                        '.booking-field input[type="date"]'
-                    );
+            const date =
+                document.querySelector('.booking-field input[type="date"]');
 
-
-                if (
-                    date &&
-                    date.value === ""
-                ) {
-
-                    event.preventDefault();
-
-                    date.focus();
-
-                    alert(
-                        "Please select your travel date."
-                    );
-
-                }
-
+            if (date.value === "") {
+                date.focus();
+                alert("Please select your travel date.");
+                return;
             }
-        );
+
+            const message =
+                "Hello, I want to plan a trip.\n" +
+                "Destination: " + selects[0].value + "\n" +
+                "Date: " + date.value + "\n" +
+                "Travelers: " + selects[1].value;
+
+            window.location.href =
+                "https://wa.me/251951108760?text=" +
+                encodeURIComponent(message);
+
+        });
 
     }
 
