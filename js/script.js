@@ -451,3 +451,21 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 });
+/* Fade in cards and itinerary stops when they appear on screen */
+document.addEventListener("DOMContentLoaded", () => {
+    if (!("IntersectionObserver" in window)) return;
+
+    const watcher = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("fade-up");
+                watcher.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+
+    setTimeout(() => {
+        document.querySelectorAll(".pack-card, .day-box")
+            .forEach(box => watcher.observe(box));
+    }, 0);
+});
