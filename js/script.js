@@ -469,3 +469,29 @@ document.addEventListener("DOMContentLoaded", () => {
             .forEach(box => watcher.observe(box));
     }, 0);
 });
+
+/* Scroll progress line, and headings that grow in when seen */
+document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.createElement("div");
+    bar.className = "scroll-bar";
+    document.body.appendChild(bar);
+
+    window.addEventListener("scroll", () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.transform = "scaleX(" + (max > 0 ? window.scrollY / max : 0) + ")";
+    }, { passive: true });
+
+    if (!("IntersectionObserver" in window)) return;
+
+    const watcher = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("zoom-in");
+                watcher.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll("section h2")
+        .forEach(heading => watcher.observe(heading));
+});
