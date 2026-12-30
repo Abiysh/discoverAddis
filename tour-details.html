@@ -1616,6 +1616,71 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+    const experiences = {
+    "addis-city": [
+        "Discover Addis through",
+        "local eyes.",
+        "Get to know Ethiopia's capital in one day. See the story of Lucy, admire a great cathedral, walk the palace grounds and finish with a cup of local coffee."
+    ],
+    "layover": [
+        "Turn your wait into",
+        "an adventure.",
+        "A long layover is a chance to meet Addis Ababa. We pick you up at the airport, show you a highlight, share a coffee ceremony and bring you back for your flight. Pickup and entrance fees are included. Allow at least 7 to 8 hours between flights and check your visa first."
+    ],
+    "entoto": [
+        "Breathe the air of",
+        "Entoto.",
+        "Leave the city noise behind for green forest, mountain air and wide views. Visit the hilltop church and old palace where the story of Addis Ababa began."
+    ],
+    "coffee": [
+        "Taste the birthplace of",
+        "coffee.",
+        "Smell beans roasting, watch coffee brewed in a clay pot and share it the Ethiopian way. Slow down, talk with your host and enjoy every cup."
+    ],
+    "culture": [
+        "Meet Ethiopia's",
+        "many peoples.",
+        "Explore museums, share a traditional meal and enjoy music and dance. You will see how different languages and customs make up one rich culture."
+    ],
+    "food": [
+        "Eat like a",
+        "local.",
+        "Follow the flavors from market spices to fresh injera and rich stews. Vegetarian choices are easy to enjoy, and coffee completes the journey."
+    ],
+    "mercato": [
+        "Step into the heart of",
+        "Mercato.",
+        "Walk through one of Africa's largest open-air markets with a guide. Discover spices, crafts and clever recycling workshops full of energy and color."
+    ],
+    "lake-tana": [
+        "Sail to the secrets of",
+        "Lake Tana.",
+        "Cross calm water to forest monasteries with bright paintings, then visit the Blue Nile Falls. Two days of nature and history."
+    ],
+    "simien": [
+        "Walk among the peaks of",
+        "Simien.",
+        "Hike through dramatic highlands, look for gelada monkeys and stand above deep valleys. Three days for travelers who love nature and fresh air."
+    ],
+    "lalibela": [
+        "Walk into the wonder of",
+        "Lalibela.",
+        "Explore churches carved into solid rock that are still places of worship today. Three days of history, faith and mountain views."
+    ]
+};
+
+    const experience =
+        experiences[tourId] || experiences["addis-city"];
+
+    const description =
+        document.getElementById("tourDescription");
+
+    description.textContent = experience[2];
+
+    description.previousElementSibling.innerHTML =
+        experience[0] + " <em>" + experience[1] + "</em>";
+
+
     const itineraries = {
     "layover": [
     [
