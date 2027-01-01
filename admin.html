@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin | Discover Addis Tour</title>
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: #f7f5ef; color: #17211d; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; min-height: 72px; background: #045a34; color: #fff; }
+        main { max-width: 640px; margin: 0 auto; padding: 16px; }
+        h1 { margin: 0 0 8px; font-size: 1.35rem; }
+        label { display: block; margin: 16px 0 6px; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #c3ccc5; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+        textarea { min-height: 110px; resize: vertical; }
+        button { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 10px; background: #087443; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        button.secondary { background: #e6ece7; color: #17211d; }
+        button.danger { background: #fdeceb; color: #a3201a; }
+        button:disabled { opacity: .6; }
+        .wide { width: 100%; margin-top: 16px; }
+        .panel { margin-bottom: 14px; padding: 18px; border: 1px solid #dfe4df; border-radius: 14px; background: #fff; }
+        .hint { margin: 4px 0 0; color: #66706b; font-size: .875rem; }
+        .check { display: flex; align-items: center; gap: 10px; }
+        .check input { width: 22px; height: 22px; }
+        details { margin-top: 18px; }
+        summary { padding: 8px 0; color: #087443; font-weight: 700; cursor: pointer; }
+        #message { position: sticky; top: 8px; z-index: 2; margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: #e4f3ea; color: #045a34; font-weight: 600; }
+        #message.error { background: #fdeceb; color: #a3201a; }
+        #preview { display: block; width: 100%; max-height: 220px; margin-bottom: 8px; border-radius: 10px; object-fit: cover; }
+        .tour { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; }
+        .tour img { width: 76px; height: 76px; border-radius: 10px; background: #e6ece7; object-fit: cover; }
+        .actions { grid-column: 1 / -1; display: flex; gap: 10px; }
+        .actions button { flex: 1; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Discover Addis Tour · Admin</strong>
+        <button type="button" id="logout" class="secondary" hidden>Log out</button>
+    </header>
+
+    <main>
+        <p id="message" role="status" hidden></p>
+
+        <section id="setup" class="panel" hidden>
+            <h1>Not connected yet</h1>
+            <p>The database address and key still need to be added to <code>js/config.js</code>.</p>
+        </section>
+
+        <form id="loginForm" class="panel" hidden>
+            <h1>Log in</h1>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+            <button type="submit" id="loginButton" class="wide">Log in</button>
+        </form>
+
+        <section id="listView" hidden>
+            <button type="button" id="addButton" class="wide" style="margin: 0 0 16px">+ Add new tour</button>
+            <div id="tourList"></div>
+        </section>
+
+        <form id="tourForm" class="panel" hidden>
+            <h1 id="formTitle">Add new tour</h1>
+
+            <label for="photo">Photo</label>
+            <img id="preview" alt="Photo preview" hidden>
+            <input id="photo" type="file" accept="image/*">
+
+            <label for="title">Tour name</label>
+            <input id="title" maxlength="80" required>
+
+            <label for="price">Price in US dollars, per person</label>
+            <input id="price" type="number" min="0" step="0.01" inputmode="decimal" required>
+
+            <label for="duration">Duration</label>
+            <input id="duration" placeholder="4 Hours, Full Day, 3 Days" required>
+
+            <label for="category">Type</label>
+            <select id="category">
+                <option value="city">City</option>
+                <option value="culture">Culture</option>
+                <option value="food">Food</option>
+                <option value="nature">Nature</option>
+            </select>
+
+            <label for="summary">Short description</label>
+            <textarea id="summary" maxlength="220" required></textarea>
+
+            <label class="check"><input id="visible" type="checkbox" checked> Show on website</label>
+
+            <details id="more">
+                <summary>More details (optional)</summary>
+
+                <label for="description">Full description</label>
+                <textarea id="description"></textarea>
+
+                <label for="itinerary">Tour plan</label>
+                <textarea id="itinerary" placeholder="Airport pickup - Meet your guide at Bole Airport."></textarea>
+                <p class="hint">One stop per line: stop name - what happens</p>
+
+                <label for="included">Included</label>
+                <textarea id="included"></textarea>
+                <p class="hint">One thing per line. Empty shows the standard list.</p>
+
+                <label for="notIncluded">Not included</label>
+                <textarea id="notIncluded"></textarea>
+                <p class="hint">One thing per line. Empty shows the standard list.</p>
+
+                <label for="badge">Label on the photo</label>
+                <input id="badge" maxlength="20" placeholder="New, Popular">
+            </details>
+
+            <button type="submit" id="saveButton" class="wide">Save tour</button>
+            <button type="button" id="cancelButton" class="wide secondary">Cancel</button>
+        </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

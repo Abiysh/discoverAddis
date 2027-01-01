@@ -510,6 +510,7 @@
 .day-box summary span{display:block;width:max-content;margin-bottom:8px;padding:3px 10px;border-radius:20px;background:#1f6b45;color:#fff;font-size:.75rem}
 .day-box p{margin:0;padding:0 16px 16px;background:#f4f8f5;border-radius:0 0 12px 12px}
 .day-box:not([open]) summary{border-radius:12px;padding-bottom:14px}
+.loading-tour .details-hero,.loading-tour .details-section{visibility:hidden}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
 <style>
@@ -1387,12 +1388,14 @@
      JAVASCRIPT
 ===================================================== -->
 
+<script src="js/config.js"></script>
+<script src="js/tours.js"></script>
 <script src="js/script.js?v=3"></script>
 
 
 <script>
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     /* =====================================================
        TOUR DATA
@@ -1568,8 +1571,41 @@ document.addEventListener("DOMContentLoaded", () => {
         params.get("tour") || "addis-city";
 
 
-    const tour =
-        tours[tourId] || tours["addis-city"];
+    /* Tour from the database, if the website is connected */
+    document.body.classList.add("loading-tour");
+    const saved = window.DAT ? await window.DAT.loadTours() : null;
+    document.body.classList.remove("loading-tour");
+
+    const row = saved
+        ? saved.find(item => item.slug === tourId) ||
+          (params.get("tour") ? null : saved[0])
+        : null;
+
+    // The tour was deleted or hidden, or cannot be loaded
+    if (!row && (saved || !tours[tourId])) {
+        window.location.replace("tours.html");
+        return;
+    }
+
+    let tour = tours[tourId];
+
+    if (row) {
+        const known = tours[row.slug];
+        const words = row.title.trim().split(/\s+/);
+        const last = words.pop();
+
+        tour = {
+            title: known && known.title.replace(/<[^>]*>/g, "") === row.title
+                ? known.title
+                : window.DAT.escape(words.join(" ")) + " <em>" + window.DAT.escape(last) + "</em>",
+            image: row.image_url,
+            duration: row.duration,
+            price: window.DAT.price(row.price),
+            description: row.description || row.summary
+        };
+    }
+
+    const plainTitle = row ? row.title : tour.title.replace(/<[^>]*>/g, "");
 
 
 
@@ -1578,11 +1614,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================================== */
 
     document.title =
-        tour.title.replace(
-            /<[^>]*>/g,
-            ""
-        ) +
-        " | Discover Addis Tour";
+        plainTitle + " | Discover Addis Tour";
 
 
     document.getElementById("tourTitle")
@@ -1669,8 +1701,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ]
 };
 
-    const experience =
-        experiences[tourId] || experiences["addis-city"];
+    const experience = row
+        ? [
+            ...(experiences[row.slug] || ["About this", "experience."]).slice(0, 2),
+            row.description || row.summary
+          ]
+        : experiences[tourId] || experiences["addis-city"];
 
     const description =
         document.getElementById("tourDescription");
@@ -1849,8 +1885,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     itineraryBox.innerHTML = "";
 
-    (itineraries[tourId] || itineraries["addis-city"])
-        .forEach(([title, text], index) => {
+    const stops = row
+        ? row.itinerary.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+              const at = line.indexOf(" - ");
+              return at < 0 ? [line, ""] : [line.slice(0, at), line.slice(at + 3)];
+          })
+        : itineraries[tourId] || itineraries["addis-city"];
+
+    // No plan written for this tour: hide that part of the page
+    if (!stops.length) {
+        const heading = itineraryBox.previousElementSibling;
+        heading.previousElementSibling.style.display = "none";
+        heading.style.display = "none";
+    }
+
+    stops.forEach(([title, text], index) => {
 
             const day = title.match(/^(Day \d+): (.*)$/);
             const label = day ? day[1] : "Stop " + (index + 1);
@@ -1860,13 +1909,31 @@ document.addEventListener("DOMContentLoaded", () => {
             item.className = "day-box";
             item.open = true;
 
-            item.innerHTML =
-                "<summary><span>" + label + "</span>" + name +
-                "</summary><p>" + text + "</p>";
+            item.innerHTML = "<summary><span></span></summary><p></p>";
+            item.querySelector("span").textContent = label;
+            item.querySelector("summary").append(name);
+            item.querySelector("p").textContent = text;
 
             itineraryBox.appendChild(item);
-
         });
+
+    /* Included / not included, when written for this tour */
+    if (row) {
+        [
+            [row.included, ".included-box:not(.excluded-box) ul", "fa-check"],
+            [row.not_included, ".excluded-box ul", "fa-xmark"]
+        ].forEach(([text, selector, icon]) => {
+            const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
+            if (!lines.length) return;
+
+            document.querySelector(selector).replaceChildren(...lines.map(line => {
+                const entry = document.createElement("li");
+                entry.innerHTML = '<i class="fa-solid ' + icon + '"></i>';
+                entry.append(" " + line);
+                return entry;
+            }));
+        });
+    }
 
 
     /* =====================================================
@@ -1933,7 +2000,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const message = encodeURIComponent(
                 "Hello Discover Addis Tour,\n\n" +
                 "I would like to book:\n" +
-                tour.title.replace(/<[^>]*>/g, "") + "\n" +
+                plainTitle + "\n" +
                 "Date: " + date + "\n" +
                 "Guests: " + guests + "\n" +
                 "Price: " + tour.price + " per person"

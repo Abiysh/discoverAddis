@@ -2139,6 +2139,8 @@
      JAVASCRIPT
 ===================================================== -->
 
+<script src="js/config.js"></script>
+<script src="js/tours.js"></script>
 <script src="js/script.js?v=3"></script>
 
 
@@ -2158,10 +2160,6 @@ document.addEventListener(
             );
 
 
-        const tourCards =
-            document.querySelectorAll(
-                ".tour-page-card"
-            );
 
 
         filterButtons.forEach(button => {
@@ -2188,7 +2186,7 @@ document.addEventListener(
                     );
 
 
-                    tourCards.forEach(card => {
+                    document.querySelectorAll(".tour-page-card").forEach(card => {
 
                         const category =
                             card.dataset.category;
@@ -2232,37 +2230,20 @@ document.addEventListener(
            WISHLIST
         ================================================ */
 
-        const wishlistButtons =
-            document.querySelectorAll(
-                ".tour-page-wishlist"
-            );
+        document.querySelector(".tours-grid-page").addEventListener("click", event => {
 
+            const button = event.target.closest(".tour-page-wishlist");
 
-        wishlistButtons.forEach(button => {
+            if (!button) return;
 
-            button.addEventListener(
-                "click",
-                () => {
+            const icon = button.querySelector("i");
 
-                    const icon =
-                        button.querySelector("i");
-
-
-                    icon.classList.toggle(
-                        "fa-regular"
-                    );
-
-                    icon.classList.toggle(
-                        "fa-solid"
-                    );
-
-                }
-            );
+            icon.classList.toggle("fa-regular");
+            icon.classList.toggle("fa-solid");
 
         });
 
     }
-
 );
 
 </script>
