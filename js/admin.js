@@ -12,10 +12,11 @@
     ];
     let db;
     let tours = [];
+    let bookings = [];
     let editing = null;
 
     function show(view) {
-        ["setup", "loginForm", "bookingsView", "listView", "tourForm"].forEach(id => { $(id).hidden = id !== view; });
+        ["setup", "loginForm", "bookingsView", "addForm", "listView", "tourForm"].forEach(id => { $(id).hidden = id !== view; });
         $("tabs").hidden = view !== "bookingsView" && view !== "listView";
         $("bookingsTab").classList.toggle("secondary", view !== "bookingsView");
         $("toursTab").classList.toggle("secondary", view !== "listView");
@@ -59,6 +60,7 @@
                 ? "Bookings are not set up yet. Run supabase/bookings.sql in Supabase > SQL Editor."
                 : "Could not load bookings: " + error.message, true);
         }
+        bookings = data;
         const fresh = data.filter(booking => booking.status === "new").length;
         $("bookingsTab").textContent = fresh ? `Bookings (${fresh} new)` : "Bookings";
         $("bookingList").replaceChildren(...(data.length
@@ -69,41 +71,102 @@
 
     function bookingRow(booking) {
         const row = element("article", { className: "panel booking" });
-        const date = new Date(booking.tour_date + "T00:00:00").toLocaleDateString("en-GB",
-            { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        const date = booking.tour_date
+            ? new Date(booking.tour_date + "T00:00:00").toLocaleDateString("en-GB",
+                { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+            : "";
         const sent = new Date(booking.created_at).toLocaleString("en-GB",
             { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
         const heading = element("div");
         heading.append(element("strong", { textContent: booking.name }));
         if (booking.status === "new") heading.append(element("span", { className: "new", textContent: "New" }));
-        const guests = booking.guests >= 6 ? "6+ guests" : booking.guests === 1 ? "1 guest" : `${booking.guests} guests`;
+        const guests = !booking.guests ? "" : booking.guests >= 6 ? "6+ guests"
+            : booking.guests === 1 ? "1 guest" : `${booking.guests} guests`;
 
         // wa.me needs the country code, so a local 09… or 07… number gets 251
         const number = booking.phone.replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=[79]\d{8}$)/, "251");
-        const greeting = `Hello ${booking.name}, this is Discover Addis Tour about your booking: ${booking.tour} on ${date}.`;
+        const greeting = `Hello ${booking.name}, this is Discover Addis Tour about your booking: ${booking.tour}${date ? " on " + date : ""}.`;
 
         const actions = element("div", { className: "actions" });
         actions.append(element("a", {
             href: `https://wa.me/${number}?text=${encodeURIComponent(greeting)}`,
             target: "_blank", rel: "noopener", textContent: "WhatsApp"
         }));
+        // A confirmed booking has no Delete button, and the database refuses to delete it
         if (booking.status === "new") {
-            actions.append(element("button", { type: "button", className: "secondary", textContent: "Confirm", onclick: () => confirmBooking(booking) }));
+            actions.append(
+                element("button", { type: "button", className: "secondary", textContent: "Confirm", onclick: () => confirmBooking(booking) }),
+                element("button", { type: "button", className: "danger", textContent: "Delete", onclick: () => removeBooking(booking) })
+            );
         }
-        actions.append(element("button", { type: "button", className: "danger", textContent: "Delete", onclick: () => removeBooking(booking) }));
 
+        const lines = [
+            booking.tour,
+            [date, guests, booking.price].filter(Boolean).join(" · "),
+            booking.phone,
+            booking.email
+        ].filter(Boolean).map(text => element("div", { textContent: text }));
+
+        row.append(heading, ...lines);
+        if (booking.message) row.append(element("div", { className: "note", textContent: booking.message }));
         row.append(
-            heading,
-            element("div", { textContent: booking.tour }),
-            element("div", { textContent: [date, guests, booking.price].filter(Boolean).join(" · ") }),
-            element("div", { textContent: booking.phone }),
             element("div", { className: "hint", textContent: `Sent ${sent}${booking.status === "confirmed" ? " · Confirmed" : ""}` }),
             actions
         );
         return row;
     }
 
+    // Saves every booking to a spreadsheet file on this phone
+    function downloadCopy() {
+        if (!bookings.length) return say("There are no bookings to download yet.");
+        const columns = ["created_at", "status", "name", "phone", "email", "tour", "tour_date", "guests", "price", "message"];
+        const titles = ["Sent", "Status", "Name", "Phone", "Email", "Tour", "Date", "Guests", "Price", "Note"];
+        // A leading tab stops spreadsheet apps from running a visitor's text as a formula
+        const cell = value => `"${String(value ?? "").replace(/^[=+\-@]/, "\t$&").replace(/"/g, '""')}"`;
+        const text = "\uFEFF" + [titles, ...bookings.map(booking => columns.map(column => booking[column]))]
+            .map(line => line.map(cell).join(",")).join("\r\n");
+        const link = element("a", {
+            href: URL.createObjectURL(new Blob([text], { type: "text/csv" })),
+            download: `bookings-${new Date().toISOString().slice(0, 10)}.csv`
+        });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    }
+
+    function openAddForm() {
+        $("addForm").reset();
+        say();
+        show("addForm");
+        db.from("tours").select("title").order("sort_order").then(({ data }) => {
+            $("tourNames").replaceChildren(...(data || []).map(tour => element("option", { value: tour.title })));
+        });
+    }
+
+    // For requests that arrive by phone call or WhatsApp chat
+    async function addBooking(event) {
+        event.preventDefault();
+        const booking = {
+            name: $("addName").value.trim(),
+            phone: $("addPhone").value.trim(),
+            tour: $("addTour").value.trim(),
+            tour_date: $("addDate").value || null,
+            guests: Number($("addGuests").value) || null
+        };
+        const note = $("addNote").value.trim();
+        if (note) booking.message = note;
+
+        $("addSave").disabled = true;
+        say("Saving…");
+        const { error } = await db.from("bookings").insert(booking);
+        $("addSave").disabled = false;
+        if (error) return say("Not saved: " + error.message, true);
+        await loadBookings("Booking added.");
+    }
+
     async function confirmBooking(booking) {
+        if (!confirm(`Confirm the booking from ${booking.name}? Confirmed bookings are kept and cannot be deleted.`)) return;
         const { data, error } = await db.from("bookings").update({ status: "confirmed" }).eq("id", booking.id).select();
         if (error || !data.length) {
             return say("Not saved: " + (error ? error.message : "log out, log in and try again."), true);
@@ -115,7 +178,7 @@
         if (!confirm(`Delete the booking from ${booking.name}? This cannot be undone.`)) return;
         const { data, error } = await db.from("bookings").delete().eq("id", booking.id).select();
         if (error || !data.length) {
-            return say("Not deleted: " + (error ? error.message : "log out, log in and try again."), true);
+            return say("Not deleted: " + (error ? error.message : "tap Refresh and try again."), true);
         }
         await loadBookings("Booking deleted.");
     }
@@ -304,6 +367,10 @@
     $("loginForm").addEventListener("submit", logIn);
     $("bookingsTab").addEventListener("click", () => loadBookings());
     $("refreshButton").addEventListener("click", () => loadBookings());
+    $("downloadButton").addEventListener("click", downloadCopy);
+    $("addRequestButton").addEventListener("click", openAddForm);
+    $("addForm").addEventListener("submit", addBooking);
+    $("addCancel").addEventListener("click", () => { say(); show("bookingsView"); });
     $("toursTab").addEventListener("click", () => { say(); loadList(); });
     $("tourForm").addEventListener("submit", saveTour);
     $("addButton").addEventListener("click", () => openForm());

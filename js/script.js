@@ -338,15 +338,49 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            const name =
+                document.querySelector('.booking-field input[type="text"]');
+
+            const phone =
+                document.querySelector('.booking-field input[type="tel"]');
+
+            if (!name.value.trim()) {
+                name.focus();
+                alert("Please enter your name.");
+                return;
+            }
+
+            if (phone.value.replace(/\D/g, "").length < 7) {
+                phone.focus();
+                alert("Please enter your phone number.");
+                return;
+            }
+
             const message =
                 "Hello, I want to plan a trip.\n" +
+                "Name: " + name.value.trim() + "\n" +
                 "Destination: " + selects[0].value + "\n" +
                 "Date: " + date.value + "\n" +
                 "Travelers: " + selects[1].value;
 
-            window.location.href =
+            const url =
                 "https://wa.me/251951108760?text=" +
                 encodeURIComponent(message);
+
+            // Copy for the admin page, then WhatsApp
+            const travelers = parseInt(selects[1].value, 10);
+
+            const booking = {
+                name: name.value.trim(),
+                phone: phone.value.trim(),
+                tour: "Trip plan: " + selects[0].value,
+                tour_date: date.value,
+                guests: travelers < 5 ? travelers : null,
+                ...(travelers >= 5 && { message: "5 or more travelers" })
+            };
+
+            if (window.DAT?.saveThenGo) window.DAT.saveThenGo(booking, url);
+            else window.location.href = url;
 
         });
 

@@ -366,8 +366,11 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            border: none;
             border-radius: 3px;
             background: #25D366;
+            font-family: inherit;
+            cursor: pointer;
             color: white;
             font-weight: 700;
             font-size: .7rem;
@@ -1106,16 +1109,16 @@
             </form>
 
 
-            <a
-                href="https://wa.me/251951108760"
-                class="whatsapp-btn"
-                target="_blank">
+            <button
+                type="submit"
+                form="bookingForm"
+                class="whatsapp-btn">
 
                 <i class="fa-brands fa-whatsapp"></i>
 
                 Book via WhatsApp
 
-            </a>
+            </button>
 
 
             <p class="booking-note">
@@ -1416,7 +1419,7 @@
 ===================================================== -->
 
 <script src="js/config.js?v=2"></script>
-<script src="js/tours.js?v=2"></script>
+<script src="js/tours.js?v=3"></script>
 <script src="js/script.js?v=3"></script>
 
 

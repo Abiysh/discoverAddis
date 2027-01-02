@@ -38,6 +38,7 @@
         .tabs button { flex: 1; }
         .booking div { overflow-wrap: anywhere; }
         .booking .actions { margin-top: 12px; overflow-wrap: normal; }
+        .note { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #f3f1ea; white-space: pre-wrap; }
         .new { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: #ffe8a3; color: #5c4300; font-size: .8rem; font-weight: 700; }
     </style>
 </head>
@@ -70,9 +71,48 @@
         </nav>
 
         <section id="bookingsView" hidden>
-            <button type="button" id="refreshButton" class="wide secondary" style="margin: 0 0 16px">Refresh</button>
+            <button type="button" id="addRequestButton" class="wide" style="margin: 0 0 10px">+ Add booking</button>
+            <div class="tabs">
+                <button type="button" id="refreshButton" class="secondary">Refresh</button>
+                <button type="button" id="downloadButton" class="secondary">Download copy</button>
+            </div>
             <div id="bookingList"></div>
         </section>
+
+        <form id="addForm" class="panel" hidden>
+            <h1>Add a booking</h1>
+            <p class="hint">For customers who called you or messaged you.</p>
+
+            <label for="addName">Customer name</label>
+            <input id="addName" maxlength="80" required>
+
+            <label for="addPhone">Phone / WhatsApp</label>
+            <input id="addPhone" type="tel" minlength="5" maxlength="30" required>
+
+            <label for="addTour">Tour</label>
+            <input id="addTour" list="tourNames" maxlength="120" required>
+            <datalist id="tourNames"></datalist>
+
+            <label for="addDate">Date (if known)</label>
+            <input id="addDate" type="date">
+
+            <label for="addGuests">Guests</label>
+            <select id="addGuests">
+                <option value="">Not known</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6+</option>
+            </select>
+
+            <label for="addNote">Note (optional)</label>
+            <textarea id="addNote" maxlength="2000"></textarea>
+
+            <button type="submit" id="addSave" class="wide">Save booking</button>
+            <button type="button" id="addCancel" class="wide secondary">Cancel</button>
+        </form>
 
         <section id="listView" hidden>
             <button type="button" id="addButton" class="wide" style="margin: 0 0 16px">+ Add new tour</button>
@@ -137,6 +177,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js?v=2"></script>
-    <script src="js/admin.js?v=2"></script>
+    <script src="js/admin.js?v=3"></script>
 </body>
 </html>

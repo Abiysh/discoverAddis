@@ -988,6 +988,7 @@
                             id="name"
                             name="name"
                             placeholder="Your name"
+                            maxlength="80"
                             required>
 
                     </div>
@@ -1004,6 +1005,7 @@
                             id="email"
                             name="email"
                             placeholder="you@example.com"
+                            maxlength="120"
                             required>
 
                     </div>
@@ -1023,7 +1025,10 @@
                             type="tel"
                             id="phone"
                             name="phone"
-                            placeholder="+251...">
+                            placeholder="+251..."
+                            minlength="7"
+                            maxlength="30"
+                            required>
 
                     </div>
 
@@ -1096,6 +1101,7 @@
                     <textarea
                         id="message"
                         name="message"
+                        maxlength="2000"
                         placeholder="Tell us where you'd like to go, how many people are traveling, and what you'd like to experience..."
                         required></textarea>
 
@@ -1535,6 +1541,8 @@
 
 
 
+<script src="js/config.js?v=2"></script>
+<script src="js/tours.js?v=3"></script>
 <script src="js/script.js?v=3"></script>
 
 
@@ -1569,9 +1577,24 @@ document.addEventListener(
                     }
                 }
 
-                window.location.href =
+                const url =
                     "https://wa.me/251951108760?text=" +
                     encodeURIComponent(message);
+
+                // Copy for the admin page, then WhatsApp
+                const data = Object.fromEntries(new FormData(form));
+
+                const booking = {
+                    name: data.name.trim(),
+                    phone: data.phone.trim(),
+                    email: data.email.trim(),
+                    tour: data.tour || "General enquiry",
+                    tour_date: data.date || null,
+                    message: data.message.trim()
+                };
+
+                if (window.DAT?.saveThenGo) window.DAT.saveThenGo(booking, url);
+                else window.location.href = url;
 
             }
         );

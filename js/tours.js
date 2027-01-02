@@ -46,7 +46,7 @@ window.DAT = (() => {
     // Keeps a copy of a booking request for the admin page
     function saveBooking(booking) {
         const { supabaseUrl, supabaseKey } = window.DAT_CONFIG || {};
-        if (!supabaseUrl || !supabaseKey) return;
+        if (!supabaseUrl || !supabaseKey) return Promise.resolve();
         const send = keepalive => fetch(supabaseUrl.replace(/\/+$/, "") + "/rest/v1/bookings", {
             method: "POST",
             keepalive,
@@ -54,7 +54,19 @@ window.DAT = (() => {
             body: JSON.stringify(booking)
         });
         // keepalive lets it finish if the page closes; retry without it for browsers that refuse
-        send(true).catch(() => send(false)).catch(() => {});
+        return send(true).catch(() => send(false)).catch(() => {});
+    }
+
+    // For forms that leave the page: save first, but never keep the visitor waiting long
+    let leaving = false;
+    function saveThenGo(booking, url) {
+        if (leaving) return;
+        leaving = true;
+        const limit = new Promise(resolve => setTimeout(resolve, 1500));
+        Promise.race([saveBooking(booking), limit]).then(() => {
+            leaving = false;
+            window.location.href = url;
+        });
     }
 
     const link = tour => "tour-details.html?tour=" + encodeURIComponent(tour.slug);
@@ -117,5 +129,5 @@ window.DAT = (() => {
         if (filter) filter.click();
     });
 
-    return { loadTours, saveBooking, price, escape };
+    return { loadTours, saveBooking, saveThenGo, price, escape };
 })();
