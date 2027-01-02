@@ -341,8 +341,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const name =
                 document.querySelector('.booking-field input[type="text"]');
 
-            const phone =
-                document.querySelector('.booking-field input[type="tel"]');
+            const phoneInput =
+                document.querySelector('.booking-field input[data-phone]');
 
             if (!name.value.trim()) {
                 name.focus();
@@ -350,11 +350,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            if (phone.value.replace(/\D/g, "").length < 7) {
-                phone.focus();
-                alert("Please enter your phone number.");
-                return;
-            }
+            const phone = window.DATPhone
+                ? window.DATPhone.read(phoneInput)
+                : phoneInput.value.trim();
+
+            if (!phone) return;
 
             const message =
                 "Hello, I want to plan a trip.\n" +
@@ -372,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const booking = {
                 name: name.value.trim(),
-                phone: phone.value.trim(),
+                phone,
                 tour: "Trip plan: " + selects[0].value,
                 tour_date: date.value,
                 guests: travelers < 5 ? travelers : null,

@@ -1025,9 +1025,9 @@
                             type="tel"
                             id="phone"
                             name="phone"
-                            placeholder="+251..."
-                            minlength="7"
+                            placeholder="Phone number"
                             maxlength="30"
+                            data-phone
                             required>
 
                     </div>
@@ -1543,6 +1543,7 @@
 
 <script src="js/config.js?v=2"></script>
 <script src="js/tours.js?v=3"></script>
+<script src="js/phone.js?v=1"></script>
 <script src="js/script.js?v=3"></script>
 
 
@@ -1569,11 +1570,18 @@ document.addEventListener(
 
                 event.preventDefault();
 
+                const phoneInput = form.elements.phone;
+                const phone = window.DATPhone
+                    ? window.DATPhone.read(phoneInput)
+                    : phoneInput.value.trim();
+
+                if (!phone) return;
+
                 let message = "Hello Discover Addis Tour,";
 
                 for (const [key, value] of new FormData(form)) {
                     if (value) {
-                        message += "\n" + key + ": " + value;
+                        message += "\n" + key + ": " + (key === "phone" ? phone : value);
                     }
                 }
 
@@ -1586,7 +1594,7 @@ document.addEventListener(
 
                 const booking = {
                     name: data.name.trim(),
-                    phone: data.phone.trim(),
+                    phone,
                     email: data.email.trim(),
                     tour: data.tour || "General enquiry",
                     tour_date: data.date || null,

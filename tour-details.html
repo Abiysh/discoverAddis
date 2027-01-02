@@ -1047,7 +1047,8 @@
                     id="customerPhone"
                     autocomplete="tel"
                     maxlength="30"
-                    placeholder="With country code, e.g. +251"
+                    placeholder="Phone number"
+                    data-phone
                     required
                 >
 
@@ -1420,6 +1421,7 @@
 
 <script src="js/config.js?v=2"></script>
 <script src="js/tours.js?v=3"></script>
+<script src="js/phone.js?v=1"></script>
 <script src="js/script.js?v=3"></script>
 
 
@@ -2033,21 +2035,28 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ).value.trim();
 
 
-            const phone =
-                document.getElementById(
-                    "customerPhone"
-                ).value.trim();
-
-
-            if (!name || phone.replace(/\D/g, "").length < 7) {
+            if (!name) {
 
                 alert(
-                    "Please enter your name and phone number."
+                    "Please enter your name."
                 );
 
                 return;
 
             }
+
+
+            const phoneInput =
+                document.getElementById(
+                    "customerPhone"
+                );
+
+            /* Country code and number, or nothing if something is wrong */
+            const phone = window.DATPhone
+                ? window.DATPhone.read(phoneInput)
+                : phoneInput.value.trim();
+
+            if (!phone) return;
 
 
             /* Copy for the admin page. Not awaited, so the phone
