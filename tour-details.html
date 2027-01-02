@@ -1022,6 +1022,33 @@
 
             <form id="bookingForm">
 
+                <label for="customerName">
+                    Your Name
+                </label>
+
+                <input
+                    type="text"
+                    id="customerName"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                >
+
+
+                <label for="customerPhone">
+                    Phone / WhatsApp
+                </label>
+
+                <input
+                    type="tel"
+                    id="customerPhone"
+                    autocomplete="tel"
+                    maxlength="30"
+                    placeholder="With country code, e.g. +251"
+                    required
+                >
+
+
                 <label for="bookingDate">
                     Preferred Date
                 </label>
@@ -1389,7 +1416,7 @@
 ===================================================== -->
 
 <script src="js/config.js?v=2"></script>
-<script src="js/tours.js"></script>
+<script src="js/tours.js?v=2"></script>
 <script src="js/script.js?v=3"></script>
 
 
@@ -1997,10 +2024,46 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
 
 
+            const name =
+                document.getElementById(
+                    "customerName"
+                ).value.trim();
+
+
+            const phone =
+                document.getElementById(
+                    "customerPhone"
+                ).value.trim();
+
+
+            if (!name || phone.replace(/\D/g, "").length < 7) {
+
+                alert(
+                    "Please enter your name and phone number."
+                );
+
+                return;
+
+            }
+
+
+            /* Copy for the admin page. Not awaited, so the phone
+               does not block WhatsApp from opening. */
+            window.DAT?.saveBooking?.({
+                name,
+                phone,
+                tour: plainTitle,
+                tour_date: date,
+                guests: Number(guests),
+                price: tour.price
+            });
+
+
             const message = encodeURIComponent(
                 "Hello Discover Addis Tour,\n\n" +
                 "I would like to book:\n" +
                 plainTitle + "\n" +
+                "Name: " + name + "\n" +
                 "Date: " + date + "\n" +
                 "Guests: " + guests + "\n" +
                 "Price: " + tour.price + " per person"

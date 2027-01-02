@@ -1,5 +1,5 @@
-/* Admin page: log in, then add, edit and delete tours.
-   The database rules (supabase/setup.sql) decide who may change things. */
+/* Admin page: log in, see bookings, and add, edit and delete tours.
+   The database rules (supabase/*.sql) decide who may see and change things. */
 (() => {
     const $ = id => document.getElementById(id);
     const BUCKET = "tour-photos";
@@ -15,7 +15,10 @@
     let editing = null;
 
     function show(view) {
-        ["setup", "loginForm", "listView", "tourForm"].forEach(id => { $(id).hidden = id !== view; });
+        ["setup", "loginForm", "bookingsView", "listView", "tourForm"].forEach(id => { $(id).hidden = id !== view; });
+        $("tabs").hidden = view !== "bookingsView" && view !== "listView";
+        $("bookingsTab").classList.toggle("secondary", view !== "bookingsView");
+        $("toursTab").classList.toggle("secondary", view !== "listView");
         window.scrollTo(0, 0);
     }
 
@@ -42,7 +45,79 @@
             return showLogin("This account is not an admin.");
         }
         $("logout").hidden = false;
-        await loadList();
+        await loadBookings();
+    }
+
+    async function loadBookings(notice) {
+        show("bookingsView");
+        say("Loading…");
+        const { data, error } = await db.from("bookings").select("*").order("created_at", { ascending: false });
+        if (error) {
+            $("bookingList").replaceChildren();
+            const missing = ["42P01", "PGRST205"].includes(error.code);
+            return say(missing
+                ? "Bookings are not set up yet. Run supabase/bookings.sql in Supabase > SQL Editor."
+                : "Could not load bookings: " + error.message, true);
+        }
+        const fresh = data.filter(booking => booking.status === "new").length;
+        $("bookingsTab").textContent = fresh ? `Bookings (${fresh} new)` : "Bookings";
+        $("bookingList").replaceChildren(...(data.length
+            ? data.map(bookingRow)
+            : [element("p", { className: "panel", textContent: "No bookings yet." })]));
+        say(notice);
+    }
+
+    function bookingRow(booking) {
+        const row = element("article", { className: "panel booking" });
+        const date = new Date(booking.tour_date + "T00:00:00").toLocaleDateString("en-GB",
+            { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        const sent = new Date(booking.created_at).toLocaleString("en-GB",
+            { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        const heading = element("div");
+        heading.append(element("strong", { textContent: booking.name }));
+        if (booking.status === "new") heading.append(element("span", { className: "new", textContent: "New" }));
+        const guests = booking.guests >= 6 ? "6+ guests" : booking.guests === 1 ? "1 guest" : `${booking.guests} guests`;
+
+        // wa.me needs the country code, so a local 09… or 07… number gets 251
+        const number = booking.phone.replace(/\D/g, "").replace(/^00/, "").replace(/^0(?=[79]\d{8}$)/, "251");
+        const greeting = `Hello ${booking.name}, this is Discover Addis Tour about your booking: ${booking.tour} on ${date}.`;
+
+        const actions = element("div", { className: "actions" });
+        actions.append(element("a", {
+            href: `https://wa.me/${number}?text=${encodeURIComponent(greeting)}`,
+            target: "_blank", rel: "noopener", textContent: "WhatsApp"
+        }));
+        if (booking.status === "new") {
+            actions.append(element("button", { type: "button", className: "secondary", textContent: "Confirm", onclick: () => confirmBooking(booking) }));
+        }
+        actions.append(element("button", { type: "button", className: "danger", textContent: "Delete", onclick: () => removeBooking(booking) }));
+
+        row.append(
+            heading,
+            element("div", { textContent: booking.tour }),
+            element("div", { textContent: [date, guests, booking.price].filter(Boolean).join(" · ") }),
+            element("div", { textContent: booking.phone }),
+            element("div", { className: "hint", textContent: `Sent ${sent}${booking.status === "confirmed" ? " · Confirmed" : ""}` }),
+            actions
+        );
+        return row;
+    }
+
+    async function confirmBooking(booking) {
+        const { data, error } = await db.from("bookings").update({ status: "confirmed" }).eq("id", booking.id).select();
+        if (error || !data.length) {
+            return say("Not saved: " + (error ? error.message : "log out, log in and try again."), true);
+        }
+        await loadBookings("Booking confirmed. Tap WhatsApp to tell the customer.");
+    }
+
+    async function removeBooking(booking) {
+        if (!confirm(`Delete the booking from ${booking.name}? This cannot be undone.`)) return;
+        const { data, error } = await db.from("bookings").delete().eq("id", booking.id).select();
+        if (error || !data.length) {
+            return say("Not deleted: " + (error ? error.message : "log out, log in and try again."), true);
+        }
+        await loadBookings("Booking deleted.");
     }
 
     async function loadList(notice) {
@@ -227,6 +302,9 @@
     db = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
 
     $("loginForm").addEventListener("submit", logIn);
+    $("bookingsTab").addEventListener("click", () => loadBookings());
+    $("refreshButton").addEventListener("click", () => loadBookings());
+    $("toursTab").addEventListener("click", () => { say(); loadList(); });
     $("tourForm").addEventListener("submit", saveTour);
     $("addButton").addEventListener("click", () => openForm());
     $("cancelButton").addEventListener("click", () => { say(); show("listView"); });

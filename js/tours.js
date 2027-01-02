@@ -43,6 +43,20 @@ window.DAT = (() => {
         }
     }
 
+    // Keeps a copy of a booking request for the admin page
+    function saveBooking(booking) {
+        const { supabaseUrl, supabaseKey } = window.DAT_CONFIG || {};
+        if (!supabaseUrl || !supabaseKey) return;
+        const send = keepalive => fetch(supabaseUrl.replace(/\/+$/, "") + "/rest/v1/bookings", {
+            method: "POST",
+            keepalive,
+            headers: { apikey: supabaseKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify(booking)
+        });
+        // keepalive lets it finish if the page closes; retry without it for browsers that refuse
+        send(true).catch(() => send(false)).catch(() => {});
+    }
+
     const link = tour => "tour-details.html?tour=" + encodeURIComponent(tour.slug);
 
     // Card used on the home page
@@ -103,5 +117,5 @@ window.DAT = (() => {
         if (filter) filter.click();
     });
 
-    return { loadTours, price, escape };
+    return { loadTours, saveBooking, price, escape };
 })();

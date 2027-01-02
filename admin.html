@@ -33,6 +33,12 @@
         .tour img { width: 76px; height: 76px; border-radius: 10px; background: #e6ece7; object-fit: cover; }
         .actions { grid-column: 1 / -1; display: flex; gap: 10px; }
         .actions button { flex: 1; }
+        .actions a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 8px; border-radius: 10px; background: #087443; color: #fff; font-weight: 700; text-decoration: none; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+        .tabs button { flex: 1; }
+        .booking div { overflow-wrap: anywhere; }
+        .booking .actions { margin-top: 12px; overflow-wrap: normal; }
+        .new { margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: #ffe8a3; color: #5c4300; font-size: .8rem; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -57,6 +63,16 @@
             <input id="password" type="password" autocomplete="current-password" required>
             <button type="submit" id="loginButton" class="wide">Log in</button>
         </form>
+
+        <nav id="tabs" class="tabs" hidden>
+            <button type="button" id="bookingsTab">Bookings</button>
+            <button type="button" id="toursTab" class="secondary">Tours</button>
+        </nav>
+
+        <section id="bookingsView" hidden>
+            <button type="button" id="refreshButton" class="wide secondary" style="margin: 0 0 16px">Refresh</button>
+            <div id="bookingList"></div>
+        </section>
 
         <section id="listView" hidden>
             <button type="button" id="addButton" class="wide" style="margin: 0 0 16px">+ Add new tour</button>
@@ -121,6 +137,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js?v=2"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/admin.js?v=2"></script>
 </body>
 </html>
